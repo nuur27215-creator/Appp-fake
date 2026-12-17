@@ -1,0 +1,331 @@
+
+name: Build APK
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Samee faylasha
+        run: |
+          mkdir -p p/app/src/main/java/com/qoraal/app
+
+          cat > p/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          rootProject.name = "Qoraalkayga"
+          include ':app'
+          EOF
+
+          cat > p/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.5.2' apply false
+          }
+          EOF
+
+          cat > p/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.qoraal.app'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId 'com.qoraal.app'
+                  minSdk 26
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+          }
+          EOF
+
+          cat > p/app/src/main/AndroidManifest.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+              <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+
+              <application
+                  android:label="QORAALKAYGA PRO"
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar">
+
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > p/app/src/main/java/com/qoraal/app/MainActivity.java <<'EOF'
+          package com.qoraal.app;
+
+          import android.app.Activity;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.graphics.Color;
+          import android.graphics.PixelFormat;
+          import android.graphics.drawable.GradientDrawable;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.provider.Settings;
+          import android.view.Gravity;
+          import android.view.MotionEvent;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.widget.Button;
+          import android.widget.EditText;
+          import android.widget.LinearLayout;
+          import android.widget.TextView;
+          import android.widget.Toast;
+
+          public class MainActivity extends Activity {
+
+              private static final String PASSWORD = "KEYHOP76Cv5YN";
+              private static View box;
+
+              private LinearLayout page;
+              private EditText passwordInput;
+              private EditText noteInput;
+
+              private final int blue = Color.rgb(23,105,232);
+
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  showPaymentPage();
+              }
+
+              private void showPaymentPage() {
+                  page = new LinearLayout(this);
+                  page.setOrientation(LinearLayout.VERTICAL);
+                  page.setPadding(35,45,35,35);
+                  page.setBackgroundColor(Color.rgb(243,247,255));
+
+                  TextView logo = label("👑", 48, blue);
+                  logo.setGravity(Gravity.CENTER);
+                  page.addView(logo);
+
+                  TextView title = label("QORAALKAYGA PRO",26,blue);
+                  title.setGravity(Gravity.CENTER);
+                  page.addView(title);
+
+                  page.addView(label("Qiimaha adeegga: $1",22,Color.BLACK));
+                  page.addView(label("Magaca lacagta: DURDUR",18,Color.BLACK));
+                  page.addView(label("Lambarka: 702052347",18,Color.BLACK));
+
+                  Button whatsapp = new Button(this);
+                  whatsapp.setText("WHATSAPP - LA XIRIIR");
+                  page.addView(whatsapp);
+
+                  whatsapp.setOnClickListener(v -> {
+                      String message = "Salaan, waxaan rabaa QORAALKAYGA PRO. Waxaan soo diray lacagta $1. Fadlan ii xaqiiji.";
+                      String url = "https://wa.me/252905683186?text=" + Uri.encode(message);
+
+                      try {
+                          startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(url)));
+                      } catch (Exception e) {
+                          Toast.makeText(this,"WhatsApp lama furin",Toast.LENGTH_SHORT).show();
+                      }
+                  });
+
+                  page.addView(label(
+                      "Marka lacagta la xaqiijiyo, waxaan kuu soo dirayaa password-ka.",
+                      15,Color.DKGRAY
+                  ));
+
+                  page.addView(label("GELI PASSWORD-KA",19,blue));
+
+                  passwordInput = new EditText(this);
+                  passwordInput.setHint("Password-ka laguu soo diray");
+                  passwordInput.setSingleLine(true);
+                  page.addView(passwordInput);
+
+                  Button unlock = new Button(this);
+                  unlock.setText("FUR APP-KA");
+                  page.addView(unlock);
+
+                  unlock.setOnClickListener(v -> {
+                      if (PASSWORD.equals(passwordInput.getText().toString().trim())) {
+                          showMainPage();
+                      } else {
+                          Toast.makeText(this,"Password-ku waa khalad",Toast.LENGTH_SHORT).show();
+                      }
+                  });
+
+                  setContentView(page);
+              }
+
+              private void showMainPage() {
+                  page.removeAllViews();
+
+                  TextView logo = label("👑",48,blue);
+                  logo.setGravity(Gravity.CENTER);
+                  page.addView(logo);
+
+                  TextView title = label("QORAALKAYGA PRO",25,blue);
+                  title.setGravity(Gravity.CENTER);
+                  page.addView(title);
+
+                  noteInput = new EditText(this);
+                  noteInput.setHint("Halkan ku qor qoraalkaaga");
+                  noteInput.setMinLines(4);
+                  noteInput.setGravity(Gravity.TOP);
+                  page.addView(noteInput);
+
+                  Button show = new Button(this);
+                  show.setText("MUUJI QORAALKA");
+                  page.addView(show);
+
+                  show.setOnClickListener(v -> {
+                      String text = noteInput.getText().toString().trim();
+
+                      if (text.isEmpty()) {
+                          Toast.makeText(this,"Qoraal geli",Toast.LENGTH_SHORT).show();
+                          return;
+                      }
+
+                      if (!Settings.canDrawOverlays(this)) {
+                          startActivity(new Intent(
+                              Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                              Uri.parse("package:" + getPackageName())
+                          ));
+                          return;
+                      }
+
+                      showBox(text);
+                  });
+              }
+
+              private void showBox(String text) {
+                  final WindowManager wm = (WindowManager)
+                      getApplicationContext().getSystemService(Context.WINDOW_SERVICE);
+
+                  removeBox(wm);
+
+                  LinearLayout layout = new LinearLayout(getApplicationContext());
+                  layout.setOrientation(LinearLayout.VERTICAL);
+                  layout.setPadding(35,25,35,20);
+
+                  GradientDrawable bg = new GradientDrawable();
+                  bg.setColor(Color.rgb(37,37,39));
+                  bg.setCornerRadius(45);
+                  layout.setBackground(bg);
+
+                  TextView message = new TextView(getApplicationContext());
+                  message.setText(text);
+                  message.setTextSize(18);
+                  message.setTextColor(Color.WHITE);
+                  message.setPadding(0,15,0,15);
+                  layout.addView(message);
+
+                  TextView ok = new TextView(getApplicationContext());
+                  ok.setText("OK");
+                  ok.setTextSize(18);
+                  ok.setTextColor(Color.WHITE);
+                  ok.setGravity(Gravity.CENTER);
+                  layout.addView(ok);
+
+                  final WindowManager.LayoutParams params =
+                      new WindowManager.LayoutParams(
+                          (int)(getResources().getDisplayMetrics().widthPixels * 0.85),
+                          WindowManager.LayoutParams.WRAP_CONTENT,
+                          WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                          WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                          PixelFormat.TRANSLUCENT
+                      );
+
+                  ok.setOnClickListener(v -> removeBox(wm));
+
+                  layout.setOnTouchListener(new View.OnTouchListener() {
+                      float startX,startY;
+                      int oldX,oldY;
+
+                      @Override
+                      public boolean onTouch(View v,MotionEvent e) {
+                          if (e.getAction() == MotionEvent.ACTION_DOWN) {
+                              startX = e.getRawX();
+                              startY = e.getRawY();
+                              oldX = params.x;
+                              oldY = params.y;
+                              return true;
+                          }
+
+                          if (e.getAction() == MotionEvent.ACTION_MOVE) {
+                              params.x = oldX + (int)(e.getRawX()-startX);
+                              params.y = oldY + (int)(e.getRawY()-startY);
+                              wm.updateViewLayout(v,params);
+                              return true;
+                          }
+
+                          return false;
+                      }
+                  });
+
+                  box = layout;
+                  wm.addView(box,params);
+              }
+
+              private TextView label(String text,int size,int color) {
+                  TextView t = new TextView(this);
+                  t.setText(text);
+                  t.setTextSize(size);
+                  t.setTextColor(color);
+                  t.setPadding(0,12,0,12);
+                  return t;
+              }
+
+              private static void removeBox(WindowManager wm) {
+                  if (box != null) {
+                      try {
+                          wm.removeView(box);
+                      } catch (Exception ignored) {
+                      }
+                      box = null;
+                  }
+              }
+          }
+          EOF
+
+      - name: Dhis APK
+        run: gradle -p p assembleDebug
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Qoraalkayga-APK
+          path: p/app/build/outputs/apk/debug/app-debug.apk
